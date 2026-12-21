@@ -1,0 +1,1 @@
+namespace NexorHire.Repositories.Interfaces;
