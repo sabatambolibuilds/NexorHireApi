@@ -1,3 +1,4 @@
+
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -35,4 +36,4 @@ public class Job
     public DateTime? UpdatedAt { get; set; }
 
     public bool IsActive { get; set; } = true;
-} 
+}

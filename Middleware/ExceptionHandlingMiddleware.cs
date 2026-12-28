@@ -1,19 +1,29 @@
+
 using System.Net;
 
 namespace NexorHire.Middleware;
 
-public sealed class ExceptionHandlingMiddleware(
-    RequestDelegate next,
-    ILogger<ExceptionHandlingMiddleware> logger)
+public sealed class ExceptionHandlingMiddleware
 {
+    private readonly RequestDelegate _next;
+    private readonly ILogger<ExceptionHandlingMiddleware> _logger;
+
     private const string DuplicateEmailMessage =
         "An account with this email already exists.";
+
+    public ExceptionHandlingMiddleware(
+        RequestDelegate next,
+        ILogger<ExceptionHandlingMiddleware> logger)
+    {
+        _next = next;
+        _logger = logger;
+    }
 
     public async Task InvokeAsync(HttpContext context)
     {
         try
         {
-            await next(context);
+            await _next(context);
         }
         catch (Exception exception)
         {
@@ -45,15 +55,18 @@ public sealed class ExceptionHandlingMiddleware(
 
         if (statusCode >= StatusCodes.Status500InternalServerError)
         {
-            logger.LogError(exception, "An unhandled exception occurred while processing a request.");
+            _logger.LogError(
+                exception,
+                "An unhandled exception occurred while processing a request.");
         }
         else
         {
-            logger.LogWarning(
-                "Authentication request failed with status code {StatusCode}.",
+            _logger.LogWarning(
+                "Request failed with status code {StatusCode}.",
                 statusCode);
         }
 
+        context.Response.Clear();
         context.Response.StatusCode = statusCode;
         context.Response.ContentType = "application/json";
 

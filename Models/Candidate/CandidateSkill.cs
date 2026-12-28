@@ -13,11 +13,15 @@ namespace NexorHire.Models.Candidate
         [StringLength(100)]
         public string SkillName { get; set; } = string.Empty;
 
-        public int? ProficiencyLevel { get; set; }
+        [StringLength(50)]
+        public string? ProficiencyLevel { get; set; }
 
-        [ForeignKey(nameof(Candidate))]
+        public int? ExperienceYears { get; set; }
+
+        [Required]
         public int CandidateId { get; set; }
 
+        [ForeignKey(nameof(CandidateId))]
         public Candidate? Candidate { get; set; }
     }
 }

@@ -10,20 +10,27 @@ using NexorHire.Helpers;
 using NexorHire.Interfaces;
 using NexorHire.Middleware;
 using NexorHire.Models.Common;
-using NexorHire.Services;
 using NexorHire.Repositories.Implementations;
 using NexorHire.Repositories.Interfaces;
+using NexorHire.Services;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Controllers and OpenAPI
 builder.Services.AddControllers();
+builder.Services.AddOpenApi();
+builder.Services.AddEndpointsApiExplorer();
 
 // Database
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+var connectionString =
+    builder.Configuration.GetConnectionString("DefaultConnection");
 
 if (string.IsNullOrWhiteSpace(connectionString))
-    throw new InvalidOperationException("Database connection string is missing.");
+{
+    throw new InvalidOperationException(
+        "ConnectionStrings:DefaultConnection is missing.");
+}
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
@@ -47,56 +54,84 @@ var jwtIssuer = builder.Configuration["Jwt:Issuer"];
 var jwtAudience = builder.Configuration["Jwt:Audience"];
 
 if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32)
-    throw new InvalidOperationException("JWT key must contain at least 32 characters.");
+{
+    throw new InvalidOperationException(
+        "JWT key must contain at least 32 characters.");
+}
 
-if (string.IsNullOrWhiteSpace(jwtIssuer) || string.IsNullOrWhiteSpace(jwtAudience))
-    throw new InvalidOperationException("JWT issuer and audience must be configured.");
+if (string.IsNullOrWhiteSpace(jwtIssuer) ||
+    string.IsNullOrWhiteSpace(jwtAudience))
+{
+    throw new InvalidOperationException(
+        "JWT issuer and audience must be configured.");
+}
 
-// Dependency Injection
-builder.Services.AddScoped<IPasswordHasher<ApplicationUser>, PasswordHasher<ApplicationUser>>();
+// Authentication and Auth Module DI
+builder.Services.AddScoped<
+    IPasswordHasher<ApplicationUser>,
+    PasswordHasher<ApplicationUser>>();
+
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IOTPService, OTPService>();
 builder.Services.AddSingleton<JwtHelper>();
 builder.Services.AddScoped<ITokenService, TokenService>();
+
+// Recruitment Module DI
 builder.Services.AddScoped<IInterviewService, InterviewService>();
 builder.Services.AddScoped<IJobSearchService, JobSearchService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 
-// Authentication
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+// Employer Module DI
+builder.Services.AddScoped<IEmployerRepository, EmployerRepository>();
+builder.Services.AddScoped<IEmployerService, EmployerService>();
+builder.Services.AddScoped<ICompanyService, CompanyService>();
+builder.Services.AddScoped<IJobRepository, JobRepository>();
+builder.Services.AddScoped<IJobService, JobService>();
+builder.Services.AddScoped<ISubscriptionService, SubscriptionService>();
+builder.Services.AddScoped<IPaymentServices, PaymentServices>();
+
+// JWT Authentication
+builder.Services.AddAuthentication(
+    JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
-            ValidateIssuer = true,
-            ValidIssuer = jwtIssuer,
-            ValidateAudience = true,
-            ValidAudience = jwtAudience,
-            ValidateLifetime = true,
-            ClockSkew = TimeSpan.Zero
-        };
+        options.TokenValidationParameters =
+            new TokenValidationParameters
+            {
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = new SymmetricSecurityKey(
+                    Encoding.UTF8.GetBytes(jwtKey)),
+
+                ValidateIssuer = true,
+                ValidIssuer = jwtIssuer,
+
+                ValidateAudience = true,
+                ValidAudience = jwtAudience,
+
+                ValidateLifetime = true,
+                ClockSkew = TimeSpan.Zero
+            };
     });
 
 // Authorization
 builder.Services.AddAuthorization(options =>
 {
-    options.AddPolicy(nameof(UserRole.Candidate),
+    options.AddPolicy(
+        nameof(UserRole.Candidate),
         policy => policy.RequireRole(nameof(UserRole.Candidate)));
 
-    options.AddPolicy(nameof(UserRole.Employer),
+    options.AddPolicy(
+        nameof(UserRole.Employer),
         policy => policy.RequireRole(nameof(UserRole.Employer)));
 
-    options.AddPolicy(nameof(UserRole.Admin),
+    options.AddPolicy(
+        nameof(UserRole.Admin),
         policy => policy.RequireRole(nameof(UserRole.Admin)));
 });
 
 // Swagger
-builder.Services.AddEndpointsApiExplorer();
-
 builder.Services.AddSwaggerGen(options =>
 {
     var xmlDocumentationFile = Path.Combine(
@@ -104,13 +139,18 @@ builder.Services.AddSwaggerGen(options =>
         $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml");
 
     if (File.Exists(xmlDocumentationFile))
-        options.IncludeXmlComments(xmlDocumentationFile, includeControllerXmlComments: true);
+    {
+        options.IncludeXmlComments(
+            xmlDocumentationFile,
+            includeControllerXmlComments: true);
+    }
 
     options.SwaggerDoc("v1", new OpenApiInfo
     {
         Title = "NexorHire API",
         Version = "v1",
-        Description = "Authentication, candidate, interview, job search, and notification APIs."
+        Description =
+            "Authentication, Candidate, Employer, Recruitment and Admin APIs."
     });
 
     options.TagActionsBy(apiDescription =>
@@ -123,10 +163,22 @@ builder.Services.AddSwaggerGen(options =>
     options.DocInclusionPredicate((_, apiDescription) =>
     {
         var path = apiDescription.RelativePath?.Trim('/');
+
         var isCandidateListing =
-            string.Equals(apiDescription.HttpMethod, "GET", StringComparison.OrdinalIgnoreCase)
-            && (string.Equals(path, "api/Candidate", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(path, "api/Candidate/{id}", StringComparison.OrdinalIgnoreCase));
+            string.Equals(
+                apiDescription.HttpMethod,
+                "GET",
+                StringComparison.OrdinalIgnoreCase)
+            &&
+            (string.Equals(
+                path,
+                "api/Candidate",
+                StringComparison.OrdinalIgnoreCase)
+             ||
+             string.Equals(
+                path,
+                "api/Candidate/{id}",
+                StringComparison.OrdinalIgnoreCase));
 
         return !isCandidateListing;
     });
@@ -150,22 +202,43 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
-app.UseSwagger();
-app.UseSwaggerUI(options =>
+// Swagger
+if (app.Environment.IsDevelopment())
 {
-    options.SwaggerEndpoint("/swagger/v1/swagger.json", "NexorHire API v1");
-    options.RoutePrefix = "swagger";
-});
+    app.UseSwagger();
+
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint(
+            "/swagger/v1/swagger.json",
+            "NexorHire API v1");
+
+        options.RoutePrefix = "swagger";
+    });
+
+    app.MapOpenApi();
+}
+
+// Middleware Pipeline
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 app.UseHttpsRedirection();
 
 app.UseCors("AllowReactApp");
 
-app.UseMiddleware<ExceptionHandlingMiddleware>();
-
 app.UseAuthentication();
+
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Seed default subscription plans
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider
+        .GetRequiredService<ApplicationDbContext>();
+
+    await DbInitializer.InitializeAsync(dbContext);
+}
 
 app.Run();

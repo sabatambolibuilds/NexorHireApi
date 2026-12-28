@@ -7,7 +7,7 @@ namespace NexorHire.Models.Candidate
     public class JobApplication
     {
         [Key]
-        public int JobApplicationId { get; set; }
+        public int ApplicationId { get; set; }
 
         [Required]
         public int CandidateId { get; set; }
@@ -16,10 +16,10 @@ namespace NexorHire.Models.Candidate
         public int JobId { get; set; }
 
         [Required]
-        [StringLength(30)]
+        [StringLength(50)]
         public string Status { get; set; } = "Pending";
 
-        [StringLength(2000)]
+        [StringLength(1000)]
         public string? CoverLetter { get; set; }
 
         public DateTime AppliedAt { get; set; } = DateTime.UtcNow;

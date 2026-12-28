@@ -13,7 +13,7 @@ namespace NexorHire.Models.Candidate
         public int CandidateId { get; set; }
 
         [Required]
-        [StringLength(255)]
+        [StringLength(200)]
         public string FileName { get; set; } = string.Empty;
 
         [Required]
@@ -24,8 +24,6 @@ namespace NexorHire.Models.Candidate
         public string? ContentType { get; set; }
 
         public long FileSize { get; set; }
-
-        public bool IsDefault { get; set; }
 
         public DateTime UploadedAt { get; set; } = DateTime.UtcNow;
 
