@@ -1,5 +1,6 @@
 
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace NexorHire.Models.Candidate
 {
@@ -15,6 +16,8 @@ namespace NexorHire.Models.Candidate
         public int JobId { get; set; }
 
         public DateTime SavedAt { get; set; } = DateTime.UtcNow;
+
+        [ForeignKey(nameof(CandidateId))]
+        public Candidate? Candidate { get; set; }
     }
 }
-

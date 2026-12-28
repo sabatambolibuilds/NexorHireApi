@@ -20,12 +20,14 @@ namespace NexorHire.Models.Candidate
         [StringLength(500)]
         public string FilePath { get; set; } = string.Empty;
 
-        public long FileSize { get; set; }
-
         [StringLength(100)]
         public string? ContentType { get; set; }
 
+        public long FileSize { get; set; }
+
         public DateTime UploadedAt { get; set; } = DateTime.UtcNow;
+
+        [ForeignKey(nameof(CandidateId))]
+        public Candidate? Candidate { get; set; }
     }
 }
-

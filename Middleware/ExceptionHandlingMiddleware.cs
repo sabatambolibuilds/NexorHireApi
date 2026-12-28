@@ -1,11 +1,15 @@
+
 using System.Net;
 
 namespace NexorHire.Middleware;
 
-public class ExceptionHandlingMiddleware
+public sealed class ExceptionHandlingMiddleware
 {
     private readonly RequestDelegate _next;
     private readonly ILogger<ExceptionHandlingMiddleware> _logger;
+
+    private const string DuplicateEmailMessage =
+        "An account with this email already exists.";
 
     public ExceptionHandlingMiddleware(
         RequestDelegate next,
@@ -21,23 +25,59 @@ public class ExceptionHandlingMiddleware
         {
             await _next(context);
         }
-        catch (Exception ex)
+        catch (Exception exception)
         {
-            _logger.LogError(ex, "An unexpected error occurred.");
-
             if (context.Response.HasStarted)
             {
                 throw;
             }
 
-            context.Response.Clear();
-            context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
-
-            await context.Response.WriteAsJsonAsync(new
-            {
-                statusCode = 500,
-                message = "An unexpected server error occurred."
-            });
+            await WriteErrorResponseAsync(context, exception);
         }
     }
+
+    private async Task WriteErrorResponseAsync(
+        HttpContext context,
+        Exception exception)
+    {
+        var (statusCode, message) = exception switch
+        {
+            InvalidOperationException
+                when exception.Message == DuplicateEmailMessage
+                => ((int)HttpStatusCode.Conflict, DuplicateEmailMessage),
+
+            ArgumentException
+                => ((int)HttpStatusCode.BadRequest, exception.Message),
+
+            _ => ((int)HttpStatusCode.InternalServerError,
+                "An unexpected error occurred.")
+        };
+
+        if (statusCode >= StatusCodes.Status500InternalServerError)
+        {
+            _logger.LogError(
+                exception,
+                "An unhandled exception occurred while processing a request.");
+        }
+        else
+        {
+            _logger.LogWarning(
+                "Request failed with status code {StatusCode}.",
+                statusCode);
+        }
+
+        context.Response.Clear();
+        context.Response.StatusCode = statusCode;
+        context.Response.ContentType = "application/json";
+
+        await context.Response.WriteAsJsonAsync(new ErrorResponse(
+            false,
+            statusCode,
+            message));
+    }
+
+    private sealed record ErrorResponse(
+        bool Success,
+        int StatusCode,
+        string Message);
 }

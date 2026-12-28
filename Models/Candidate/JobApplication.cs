@@ -1,5 +1,6 @@
 
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace NexorHire.Models.Candidate
 {
@@ -18,10 +19,12 @@ namespace NexorHire.Models.Candidate
         [StringLength(50)]
         public string Status { get; set; } = "Pending";
 
-        public DateTime AppliedAt { get; set; } = DateTime.UtcNow;
-
         [StringLength(1000)]
         public string? CoverLetter { get; set; }
+
+        public DateTime AppliedAt { get; set; } = DateTime.UtcNow;
+
+        [ForeignKey(nameof(CandidateId))]
+        public Candidate? Candidate { get; set; }
     }
 }
-
