@@ -1,4 +1,4 @@
-
+using NexorHire.Models.Candidate;
 
 using System.ComponentModel.DataAnnotations;
 
