@@ -39,17 +39,29 @@ namespace NexorHire.Repositories.Implementations
             await _context.SaveChangesAsync(cancellationToken);
             return true;
         }
-
-        public async Task<CandidateSkill?> AddSkillAsync(string userId, string skillName, int? proficiencyLevel, CancellationToken cancellationToken = default)
+        public async Task<CandidateSkill?> AddSkillAsync(
+            string userId,
+            string skillName,
+            string? proficiencyLevel,
+            CancellationToken cancellationToken = default)
         {
-            var candidate = await _context.Candidates.FirstOrDefaultAsync(item => item.UserId == userId, cancellationToken);
+            var candidate = await _context.Candidates
+                .FirstOrDefaultAsync(item => item.UserId == userId, cancellationToken);
+
             if (candidate is null) return null;
-            var skill = new CandidateSkill { CandidateId = candidate.CandidateId, SkillName = skillName, ProficiencyLevel = proficiencyLevel };
+
+            var skill = new CandidateSkill
+            {
+                CandidateId = candidate.CandidateId,
+                SkillName = skillName,
+                ProficiencyLevel = int.TryParse(proficiencyLevel, out var level) ? level : null
+            };
+
             _context.CandidateSkills.Add(skill);
             await _context.SaveChangesAsync(cancellationToken);
+
             return skill;
         }
-
         public async Task<bool> RemoveSkillAsync(string userId, int skillId, CancellationToken cancellationToken = default)
         {
             var skill = await _context.CandidateSkills.Include(item => item.Candidate)

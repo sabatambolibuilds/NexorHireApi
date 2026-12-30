@@ -10,7 +10,7 @@ namespace NexorHire.Repositories.Interfaces
         Task<Candidate> CreateAsync(Candidate candidate, CancellationToken cancellationToken = default);
         Task<Candidate> UpdateAsync(Candidate candidate, CancellationToken cancellationToken = default);
         Task<bool> DeleteAsync(int candidateId, CancellationToken cancellationToken = default);
-        Task<CandidateSkill?> AddSkillAsync(string userId, string skillName, int? proficiencyLevel, CancellationToken cancellationToken = default);
+        Task<CandidateSkill?> AddSkillAsync(string userId, string skillName, string? proficiencyLevel, CancellationToken cancellationToken = default);
         Task<bool> RemoveSkillAsync(string userId, int skillId, CancellationToken cancellationToken = default);
         Task<List<SavedJob>> GetSavedJobsAsync(string userId, CancellationToken cancellationToken = default);
         Task<bool> SaveJobAsync(string userId, int jobId, CancellationToken cancellationToken = default);

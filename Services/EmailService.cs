@@ -20,8 +20,9 @@ public sealed class EmailService(
         }
 
         logger.LogInformation(
-            "Development OTP generation completed for {Email}. No email was sent.",
-            email);
+     "Development OTP for {Email} is {Code}.",
+     email,
+     code);
 
         return Task.CompletedTask;
     }

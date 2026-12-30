@@ -13,9 +13,7 @@ namespace NexorHire.Models.Candidate
         [StringLength(100)]
         public string SkillName { get; set; } = string.Empty;
 
-        [StringLength(50)]
-        public string? ProficiencyLevel { get; set; }
-
+        public int? ProficiencyLevel { get; set; }
         public int? ExperienceYears { get; set; }
 
         [Required]

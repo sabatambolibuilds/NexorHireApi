@@ -42,7 +42,7 @@ namespace NexorHire.Database.Migrations
                 {
                     CandidateSkillId = table.Column<int>(type: "int", nullable: false).Annotation("SqlServer:Identity", "1, 1"),
                     SkillName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    ProficiencyLevel = table.Column<int>(type: "int", nullable: true),
+                    ProficiencyLevel = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
                     CandidateId = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>

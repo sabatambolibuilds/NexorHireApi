@@ -42,7 +42,7 @@ namespace NexorHire.Services
             return ToDto(candidate);
         }
 
-        public async Task<CandidateSkill> AddSkillAsync(string userId, string skillName, int? proficiencyLevel, CancellationToken cancellationToken = default)
+        public async Task<CandidateSkill> AddSkillAsync(string userId, string skillName, string? proficiencyLevel, CancellationToken cancellationToken = default)
         {
             CandidateValidator.ValidateSkill(skillName, proficiencyLevel);
             return await _repository.AddSkillAsync(userId, skillName.Trim(), proficiencyLevel, cancellationToken)

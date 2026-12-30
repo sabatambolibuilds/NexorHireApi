@@ -96,11 +96,11 @@ namespace NexorHire.Services
         {
             var allowedStatuses = new[]
             {
-                "Pending",
-                "Paid",
-                "Failed",
-                "Refunded"
-            };
+        "Pending",
+        "Success",
+        "Failed",
+        "Refunded"
+    };
 
             if (!allowedStatuses.Contains(
                 paymentStatus,

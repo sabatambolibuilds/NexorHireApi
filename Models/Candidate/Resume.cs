@@ -25,6 +25,8 @@ namespace NexorHire.Models.Candidate
 
         public long FileSize { get; set; }
 
+        public bool IsDefault { get; set; } = false;
+
         public DateTime UploadedAt { get; set; } = DateTime.UtcNow;
 
         [ForeignKey(nameof(CandidateId))]

@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using NexorHire.Data;
@@ -24,6 +25,15 @@ public sealed class AuthService(
                 nameof(request.Password));
         }
 
+        var role = request.Role.Trim();
+
+        if (role != "Candidate" && role != "Employer")
+        {
+            throw new ArgumentException(
+                "Only Candidate and Employer registration is allowed.",
+                nameof(request.Role));
+        }
+
         var emailExists = await dbContext.ApplicationUsers
             .AnyAsync(user => user.Email == email);
 
@@ -37,7 +47,7 @@ public sealed class AuthService(
         {
             FullName = request.FullName.Trim(),
             Email = email,
-            Role = "Candidate",
+            Role = role,
             IsEmailVerified = false
         };
 

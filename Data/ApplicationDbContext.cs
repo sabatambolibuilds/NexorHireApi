@@ -1,4 +1,3 @@
-
 using Microsoft.EntityFrameworkCore;
 using NexorHire.Enums;
 using NexorHire.Models.Candidate;
@@ -16,10 +15,12 @@ namespace NexorHire.Data
         {
         }
 
-        // Authentication and Common Module
+        // Authentication Module
         public DbSet<ApplicationUser> ApplicationUsers { get; set; }
         public DbSet<OTPVerification> OTPVerifications { get; set; }
         public DbSet<LoginSession> LoginSessions { get; set; }
+
+        // Common Module
         public DbSet<Notification> Notifications { get; set; }
 
         // Recruitment Module
@@ -51,7 +52,16 @@ namespace NexorHire.Data
                 .HasMaxLength(32)
                 .HasDefaultValue(nameof(OTPPurpose.EmailVerification));
 
-            // Candidate Unique Indexes
+            // Candidate Decimal Configuration
+            modelBuilder.Entity<Candidate>()
+                .Property(candidate => candidate.ExperienceYears)
+                .HasPrecision(18, 2);
+
+            // Candidate Indexes
+            modelBuilder.Entity<Candidate>()
+                .HasIndex(candidate => candidate.UserId)
+                .IsUnique();
+
             modelBuilder.Entity<CandidateSkill>()
                 .HasIndex(skill => new
                 {
@@ -79,7 +89,7 @@ namespace NexorHire.Data
             // Candidate Relationships
             modelBuilder.Entity<CandidateSkill>()
                 .HasOne(skill => skill.Candidate)
-                .WithMany(candidate => candidate.CandidateSkills)
+                .WithMany(candidate => candidate.Skills)
                 .HasForeignKey(skill => skill.CandidateId)
                 .OnDelete(DeleteBehavior.Cascade);
 
@@ -97,11 +107,11 @@ namespace NexorHire.Data
 
             modelBuilder.Entity<JobApplication>()
                 .HasOne(application => application.Candidate)
-                .WithMany(candidate => candidate.JobApplications)
+                .WithMany(candidate => candidate.Applications)
                 .HasForeignKey(application => application.CandidateId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // Employer Unique Email Index
+            // Employer Configuration
             modelBuilder.Entity<Employer>()
                 .HasIndex(employer => employer.Email)
                 .IsUnique();

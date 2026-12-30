@@ -7,7 +7,7 @@ namespace NexorHire.Models.Candidate
     public class JobApplication
     {
         [Key]
-        public int ApplicationId { get; set; }
+        public int JobApplicationId { get; set; }
 
         [Required]
         public int CandidateId { get; set; }

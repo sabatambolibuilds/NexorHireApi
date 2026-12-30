@@ -359,6 +359,7 @@ public sealed class OTPService(
         catch (FormatException)
         {
             return false;
+
         }
     }
 }
